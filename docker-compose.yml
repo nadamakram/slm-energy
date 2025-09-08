@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    env_file: .env  
+    environment:
+      - HUGGINGFACE_HUB_TOKEN=${HF_TOKEN}
+    volumes:
+      - ./model_cache:/root/.cache/huggingface   # for HF cache
+      - /gdrive/MyDrive/model_v2:/app/news-lora  
+    command:
+      - serve
+      - "Qwen/Qwen2.5-1.5B-Instruct"
+      - "--dtype=half"
+      - "--gpu-memory-utilization=0.8"
+      - "--max_lora_rank=8"
+      - "--enable-lora"
+      - "--lora-modules"
+      - "news-lora=/app/news-lora"
+    ports:
+      - "8000:8000"
+    shm_size: '1gb'
